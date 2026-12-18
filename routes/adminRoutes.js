@@ -277,7 +277,12 @@ router.post('/menu/delete/:id', (req, res) => {
 // ==========================================
 
 router.get('/reservations', (req, res) => {
-    const reservations = db.prepare('SELECT * FROM reservations ORDER BY reservation_date DESC, id DESC').all();
+    // Imie i nazwisko osoby, ktora obsluzyla rezerwacje
+    const reservations = db.prepare(`
+        SELECT r.*, u.full_name AS handled_by_name
+        FROM reservations r LEFT JOIN users u ON u.id = r.handled_by
+        ORDER BY r.reservation_date DESC, r.id DESC
+    `).all();
     res.render('admin/reservations', { reservations });
 });
 
@@ -288,7 +293,7 @@ router.post('/reservations/status/:id', (req, res) => {
     const { status } = req.body;
     const r = db.prepare('SELECT status FROM reservations WHERE id = ?').get(req.params.id);
     if (r && (NEXT_STATUS[r.status] || []).includes(status)) {
-        db.prepare('UPDATE reservations SET status = ? WHERE id = ?').run(status, req.params.id);
+        db.prepare('UPDATE reservations SET status = ?, handled_by = ? WHERE id = ?').run(status, req.session.user.id, req.params.id);
     }
     res.redirect('/admin/reservations');
 });
@@ -327,12 +332,17 @@ router.post('/hours/update', (req, res) => {
 // ==========================================
 
 router.get('/messages', (req, res) => {
-    const messages = db.prepare('SELECT * FROM contact_messages ORDER BY is_read ASC, id DESC').all();
+    // Imie i nazwisko osoby, ktora przeczytala wiadomosc
+    const messages = db.prepare(`
+        SELECT m.*, u.full_name AS read_by_name
+        FROM contact_messages m LEFT JOIN users u ON u.id = m.read_by
+        ORDER BY m.is_read ASC, m.id DESC
+    `).all();
     res.render('admin/messages', { messages });
 });
 
 router.post('/messages/read/:id', (req, res) => {
-    db.prepare('UPDATE contact_messages SET is_read = 1 WHERE id = ?').run(req.params.id);
+    db.prepare('UPDATE contact_messages SET is_read = 1, read_by = ? WHERE id = ?').run(req.session.user.id, req.params.id);
     res.redirect('/admin/messages');
 });
 
@@ -347,12 +357,17 @@ router.post('/messages/delete/:id', (req, res) => {
 
 // Moderacja opinii
 router.get('/reviews', requireOwner, (req, res) => {
-    const reviews = db.prepare('SELECT * FROM reviews ORDER BY is_approved ASC, id DESC').all();
+    // Imie i nazwisko osoby, ktora zatwierdzila opinie
+    const reviews = db.prepare(`
+        SELECT rv.*, u.full_name AS approved_by_name
+        FROM reviews rv LEFT JOIN users u ON u.id = rv.approved_by
+        ORDER BY rv.is_approved ASC, rv.id DESC
+    `).all();
     res.render('admin/reviews', { reviews });
 });
 
 router.post('/reviews/approve/:id', requireOwner, (req, res) => {
-    db.prepare('UPDATE reviews SET is_approved = 1 WHERE id = ?').run(req.params.id);
+    db.prepare('UPDATE reviews SET is_approved = 1, approved_by = ? WHERE id = ?').run(req.session.user.id, req.params.id);
     res.redirect('/admin/reviews');
 });
 

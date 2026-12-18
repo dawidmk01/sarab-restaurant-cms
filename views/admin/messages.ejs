@@ -59,6 +59,10 @@
                         <% } else { %>
                           <span class="badge text-bg-primary">Nowa</span>
                         <% } %>
+                        <%# Kto przeczytal wiadomosc %>
+                        <% if (m.read_by_name) { %>
+                          <div class="small text-muted mt-1">Przeczytał: <%= m.read_by_name %></div>
+                        <% } %>
                       </td>
                       <td class="text-end">
                         <% if (!m.is_read) { %>

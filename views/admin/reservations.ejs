@@ -68,6 +68,10 @@
                         <% } else { %>
                           <span class="badge text-bg-warning px-2 py-1"><i class="bi bi-hourglass-split me-1"></i> Oczekująca</span>
                         <% } %>
+                        <%# Kto obsluzyl rezerwacje %>
+                        <% if (r.handled_by_name) { %>
+                          <div class="small text-muted mt-1">Obsłużył: <%= r.handled_by_name %></div>
+                        <% } %>
                       </td>
                       <td class="text-end">
                         <%# Tylko dozwolone zmiany statusu %>

@@ -32,6 +32,13 @@ db.addEnColumns = () => {
             if (!cols.includes(f + '_en')) db.exec(`ALTER TABLE ${table} ADD COLUMN ${f}_en TEXT`);
         });
     }
+    // Kto obsluzyl rezerwacje, zatwierdzil opinie, przeczytal wiadomosc
+    for (const [table, col] of [['reservations', 'handled_by'], ['reviews', 'approved_by'], ['contact_messages', 'read_by']]) {
+        const cols = db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
+        if (cols.length && !cols.includes(col)) {
+            db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} INTEGER REFERENCES users(id) ON DELETE SET NULL`);
+        }
+    }
 };
 db.EN_COLUMNS = EN_COLUMNS;
 db.addEnColumns();
