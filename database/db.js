@@ -39,6 +39,15 @@ db.addEnColumns = () => {
             db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} INTEGER REFERENCES users(id) ON DELETE SET NULL`);
         }
     }
+    // Kucharze prezentowani w portalu (przeniesienie wyboru z restaurant_info)
+    const chefCols = db.prepare('PRAGMA table_info(chefs)').all().map(c => c.name);
+    if (chefCols.length && !chefCols.includes('is_featured')) {
+        db.exec('ALTER TABLE chefs ADD COLUMN is_featured INTEGER DEFAULT 0');
+        const row = db.prepare("SELECT value FROM restaurant_info WHERE key = 'chefs_selected_ids'").get();
+        const ids = row ? row.value.split(',').map(Number).filter(Boolean) : [];
+        if (row) db.prepare(`UPDATE chefs SET is_featured = 1 WHERE id IN (${ids.map(() => '?').join(',')})`).run(...ids);
+        else db.exec('UPDATE chefs SET is_featured = 1 WHERE id IN (SELECT id FROM chefs ORDER BY id LIMIT 4)');
+    }
 };
 db.EN_COLUMNS = EN_COLUMNS;
 db.addEnColumns();

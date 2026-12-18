@@ -175,20 +175,8 @@ app.get('/chefs', (req, res) => {
     if (!pageConfig || pageConfig.is_visible === 0) return sendPageDisabled(res);
 
     const info = getRestaurantInfo();
-    let chefs = [];
-    if (info.chefs_selected_ids !== undefined) {
-        const selectedIds = info.chefs_selected_ids
-            .split(',')
-            .map(id => parseInt(id.trim(), 10))
-            .filter(id => !isNaN(id))
-            .slice(0, 4);
-        if (selectedIds.length > 0) {
-            const placeholders = selectedIds.map(() => '?').join(',');
-            chefs = db.prepare(`SELECT * FROM chefs WHERE id IN (${placeholders}) ORDER BY id ASC LIMIT 4`).all(...selectedIds);
-        }
-    } else {
-        chefs = db.prepare('SELECT * FROM chefs ORDER BY id ASC LIMIT 4').all();
-    }
+    // Tylko kucharze wybrani przez wlasciciela
+    const chefs = db.prepare('SELECT * FROM chefs WHERE is_featured = 1 ORDER BY id ASC LIMIT 4').all();
 
     res.render('client/chefs', {
         title: 'Our Chefs - Sarab Restaurant',

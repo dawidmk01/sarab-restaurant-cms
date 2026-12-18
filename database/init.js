@@ -268,7 +268,7 @@ if (menuCount === 0) {
 // Szefowie kuchni
 const chefCount = db.prepare('SELECT COUNT(*) as count FROM chefs').get().count;
 if (chefCount === 0) {
-    const insertChef = db.prepare('INSERT INTO chefs (name, role, experience, image, bio) VALUES (?, ?, ?, ?, ?)');
+    const insertChef = db.prepare('INSERT INTO chefs (name, role, experience, image, bio, is_featured) VALUES (?, ?, ?, ?, ?, 1)');
     insertChef.run('Marcus Aurelius', 'Executive Chef', '15 years experience', '/img/chefs/1.jpg', 'Specialist in culinary innovation and fast casual dining.');
     insertChef.run('Sofia Loren', 'Pastry Master', '11 years experience', '/img/chefs/2.jpg', 'Award-winning dessert artisan crafted in European patisseries.');
     insertChef.run('Daniel Craig', 'Grill Specialist', '13 years experience', '/img/chefs/3.jpg', 'Master of the flame, flame-broiled burgers and ribs.');
@@ -402,7 +402,6 @@ insertInfoIgnore.run('menu_special_image', '/img/off-img.jpg');
 
 // Ustawienia sekcji podstrony Chefs (przelaczniki ON/OFF i tresci)
 insertInfoIgnore.run('chefs_show_grid', '1');
-insertInfoIgnore.run('chefs_selected_ids', '1,2,3,4');
 insertInfoIgnore.run('chefs_show_careers', '1');
 insertInfoIgnore.run('chefs_careers_title', 'Passionate About Cooking?');
 insertInfoIgnore.run('chefs_careers_desc', 'We are always looking for talented chefs and kitchen staff to join our growing family.');

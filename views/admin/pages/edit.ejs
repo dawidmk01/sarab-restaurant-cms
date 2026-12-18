@@ -482,9 +482,7 @@
 
           <% } else if (page.slug === 'chefs') { %>
             <%
-              const selectedChefIds = (info.chefs_selected_ids !== undefined)
-                ? info.chefs_selected_ids.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n))
-                : (allChefs || []).slice(0, 4).map(c => c.id);
+              const selectedChefIds = (allChefs || []).filter(c => c.is_featured).map(c => c.id);
             %>
             <!-- ========================================== -->
             <!-- CHEFS: KAFELEK 1 - BANER I NAZWA ZAKLADKI  -->

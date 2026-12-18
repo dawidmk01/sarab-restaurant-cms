@@ -668,7 +668,8 @@ router.post('/chefs/grid', requireOwner, (req, res) => {
     const rawSelected = req.body.selected_chefs ?? req.body['selected_chefs[]'];
     const selectedArr = Array.isArray(rawSelected) ? rawSelected : (rawSelected ? [rawSelected] : []);
     const limited = selectedArr.map(id => parseInt(id, 10)).filter(id => !isNaN(id)).slice(0, 4);
-    upsert.run('chefs_selected_ids', limited.join(','));
+    // Zaznaczeni kucharze sa prezentowani w portalu
+    db.prepare(`UPDATE chefs SET is_featured = CASE WHEN id IN (${limited.map(() => '?').join(',')}) THEN 1 ELSE 0 END`).run(...limited);
 
     db.prepare(`
         UPDATE site_pages SET
